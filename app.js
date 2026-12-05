@@ -56,29 +56,46 @@ document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&!e.target.c
 $('#logout').onclick=async()=>{$('#menu').classList.add('hide');stopTimer(true);await flush();await sb.auth.signOut();user=null;showAuth();setMode('in')};
 $('#mReset').onclick=()=>{S.start=today();save();renderAll();$('#menu').classList.add('hide');toast('Plan restarted from today')};
 
-/* ---------- WhatsApp ---------- */
+/* ---------- Alerts: Telegram (main) + WhatsApp (optional) ---------- */
+const tgOn=()=>!!(WA&&WA.tg_chat_id),waOn=()=>!!(WA&&WA.wa_phone&&WA.wa_key);
 async function loadWA(){try{const{data}=await sb.from('settings').select('*').eq('user_id',user.id).maybeSingle();WA=data||null}catch(e){WA=null}renderWABanner()}
-function renderWABanner(){const b=$('#waBanner');if(b)b.classList.toggle('hide',!!(WA&&WA.wa_phone&&WA.wa_key))}
-async function waComplete(t,n){if(!WA||!WA.wa_phone||!WA.wa_key||!WA.wa_complete)return;try{const{error}=await sb.functions.invoke('wa-notify',{body:{type:'complete',topic_id:t.id,title:t.t,next:n?n.t:''}});setTimeout(()=>toast(error?'WhatsApp message failed — check settings':'📲 Notes sent to WhatsApp'),2400)}catch(e){}}
-function openSettings(fromHash){sheetId='settings';$('#sheetTitle').textContent='WhatsApp alerts';const w=WA||{};
- $('#sheetBody').innerHTML=`<div class="card sec"><h3>What you'll get</h3><ul class="l"><li>When you complete a topic: its notes PDF link + next topic</li><li>Every night at 8:30 PM: time studied, topics, quiz scores, tomorrow's topic</li></ul></div>
- <div class="card sec"><h3>One-time setup (2 min)</h3><ol class="l" style="padding-left:20px"><li>Open <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener" style="color:var(--acc)">CallMeBot WhatsApp setup ↗</a> and save the bot number shown there.</li><li>On WhatsApp, send it: <b>I allow callmebot to send me messages</b></li><li>It replies with your <b>APIKEY</b>. Enter it below.</li></ol></div>
- <form class="card sec" id="waForm"><label class="mut" for="waPhone" style="display:block;margin-bottom:6px">WhatsApp number (with country code)</label><input id="waPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+919876543210" value="${(w.wa_phone||'').replace(/[^+0-9]/g,'')}">
- <label class="mut" for="waKey" style="display:block;margin:12px 0 6px">CallMeBot API key</label><input id="waKey" type="password" autocomplete="off" inputmode="numeric" placeholder="e.g. 1234567" value="${(w.wa_key||'').replace(/[^0-9A-Za-z]/g,'')}">
- <label class="row" style="margin-top:14px;gap:10px"><input type="checkbox" id="waC" style="width:22px;min-height:22px" ${w.wa_complete===false?'':'checked'}> Send notes when I complete a topic</label>
- <label class="row" style="margin-top:8px;gap:10px"><input type="checkbox" id="waD" style="width:22px;min-height:22px" ${w.wa_daily===false?'':'checked'}> Nightly report at 8:30 PM</label>
- <div class="actions"><button class="pri" type="submit" id="waSave">Save</button><button type="button" id="waTest">Send test</button></div><div class="msg" id="waMsg" role="status"></div></form>
- <p class="mut" style="text-align:center">Your key is stored in your own account only. CallMeBot's free service is for personal use.</p>`;
- $('#sheet').classList.remove('hide');$('#sheet').scrollTop=0;document.body.style.overflow='hidden';if(!fromHash)history.pushState(null,'','#settings');
- const m=(t,ok)=>{const e=$('#waMsg');e.textContent=t;e.className='msg '+(ok?'okm':'err')};
+function renderWABanner(){const b=$('#waBanner');if(b)b.classList.toggle('hide',tgOn()||waOn())}
+async function waComplete(t,n){if(!((tgOn()&&WA.tg_complete)||(waOn()&&WA.wa_complete)))return;
+ try{const{data,error}=await sb.functions.invoke('notify',{body:{type:'complete',topic_id:t.id,title:t.t,next:n?n.t:''}});
+  const sent=data&&(data.telegram||data.whatsapp);setTimeout(()=>toast(error||!sent?'Could not send notes — check Alerts':'📄 Notes sent to '+(data.telegram?'Telegram':'WhatsApp')),2400)}catch(e){}}
+async function savePrefs(patch){const row=Object.assign({user_id:user.id,updated_at:new Date().toISOString()},patch);const{error}=await sb.from('settings').upsert(row);if(!error)WA=Object.assign(WA||{},row);return error}
+function openSettings(fromHash){sheetId='settings';$('#sheetTitle').textContent='Alerts';const w=WA||{},on=tgOn();
+ $('#sheetBody').innerHTML=`<div class="card sec" style="border-color:${on?'var(--ok)':'var(--line)'}">
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0">✈️ Telegram</h3><span class="pill" style="${on?'background:var(--okbg);color:var(--ok)':''}">${on?'Connected':'Recommended'}</span></div>
+  <p class="mut" style="margin:8px 0 12px">${on?'Connected'+(w.tg_name?' as '+String(w.tg_name).replace(/[<>&"]/g,''):'')+'. Notes PDF arrives as a file when you complete a topic, plus a report at 8:30 PM. Send /today to the bot any time.':'Get the notes PDF as a file in Telegram every time you complete a topic, and a report every night at 8:30 PM. Free, 10-second setup.'}</p>
+  ${on?`<label class="row" style="gap:10px"><input type="checkbox" id="tgC" style="width:22px;min-height:22px" ${w.tg_complete===false?'':'checked'}> Notes PDF when I complete a topic</label>
+  <label class="row" style="gap:10px;margin-top:8px"><input type="checkbox" id="tgD" style="width:22px;min-height:22px" ${w.tg_daily===false?'':'checked'}> Nightly report at 8:30 PM</label>
+  <div class="actions"><button id="tgTest">Send test</button><button id="tgOff" style="color:var(--bad)">Disconnect</button></div>`
+  :`<button class="pri block" id="tgLink">Connect Telegram</button><a class="hide" id="tgGo" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:13px;background:#229ED9;color:#fff;font-weight:700;text-decoration:none;margin-top:8px">Open Telegram → tap Start</a><p class="mut hide" id="tgHint" style="margin:8px 0 0">After tapping <b>Start</b> in Telegram, come back here — it connects automatically.</p>`}
+  <div class="msg" id="tgMsg" role="status"></div></div>
+ <details class="card sec"${waOn()?' open':''}><summary style="cursor:pointer;font-weight:600;min-height:28px">💬 WhatsApp (optional${waOn()?' · on':''})</summary>
+  <p class="mut">Uses the free CallMeBot service (personal use, text + PDF link). 1) Open <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener" style="color:var(--acc)">CallMeBot setup ↗</a> and save the bot number. 2) Send it <b>I allow callmebot to send me messages</b>. 3) Enter the APIKEY it replies with.</p>
+  <form id="waForm"><label class="mut" for="waPhone" style="display:block;margin-bottom:6px">WhatsApp number (with country code)</label><input id="waPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+919876543210" value="${(w.wa_phone||'').replace(/[^+0-9]/g,'')}">
+  <label class="mut" for="waKey" style="display:block;margin:12px 0 6px">CallMeBot API key</label><input id="waKey" type="password" autocomplete="off" placeholder="e.g. 1234567" value="${(w.wa_key||'').replace(/[^0-9A-Za-z]/g,'')}">
+  <label class="row" style="margin-top:14px;gap:10px"><input type="checkbox" id="waC" style="width:22px;min-height:22px" ${w.wa_complete===false?'':'checked'}> Notes link when I complete a topic</label>
+  <label class="row" style="margin-top:8px;gap:10px"><input type="checkbox" id="waD" style="width:22px;min-height:22px" ${w.wa_daily===false?'':'checked'}> Nightly report</label>
+  <div class="actions"><button class="pri" type="submit" id="waSave">Save</button><button type="button" id="waTest">Send test</button></div><div class="msg" id="waMsg" role="status"></div></form></details>`;
+ $('#sheet').classList.remove('hide');document.body.style.overflow='hidden';if(!fromHash&&location.hash!=='#settings')history.pushState(null,'','#settings');
+ const m=(id,t,ok)=>{const e=$(id);e.textContent=t;e.className='msg '+(ok?'okm':'err')};
+ if(on){$('#tgC').onchange=e=>savePrefs({tg_complete:e.target.checked});$('#tgD').onchange=e=>savePrefs({tg_daily:e.target.checked});
+  $('#tgTest').onclick=async()=>{const{data,error}=await sb.functions.invoke('notify',{body:{type:'test'}});m('#tgMsg',!error&&data&&data.telegram?'Test sent — check Telegram ✓':'Could not send. Try Disconnect and connect again.',!error&&data&&data.telegram)};
+  $('#tgOff').onclick=async()=>{await sb.functions.invoke('notify',{body:{type:'tg-unlink'}});await loadWA();openSettings(true);toast('Telegram disconnected')}}
+ else{$('#tgLink').onclick=async()=>{const b=$('#tgLink');b.disabled=true;b.textContent='Preparing…';const{data,error}=await sb.functions.invoke('notify',{body:{type:'tg-link'}});
+  if(error||!data||!data.url){m('#tgMsg','Telegram is not ready yet. Try again in a minute.');b.disabled=false;b.textContent='Connect Telegram';return}
+  b.classList.add('hide');const g=$('#tgGo');g.href=data.url;g.classList.remove('hide');$('#tgHint').classList.remove('hide');pollTg()}}
  const saveWA=async()=>{const phone=$('#waPhone').value.replace(/[^+0-9]/g,''),key=$('#waKey').value.trim();
-  if(!/^\+\d{10,15}$/.test(phone)){m('Enter the number with country code, like +919876543210');return false}
-  if(!key){m('Enter the API key from CallMeBot');return false}
-  const row={user_id:user.id,wa_phone:phone,wa_key:key,wa_complete:$('#waC').checked,wa_daily:$('#waD').checked,updated_at:new Date().toISOString()};
-  const{error}=await sb.from('settings').upsert(row);if(error){m(error.message);return false}WA=row;renderWABanner();return true};
- $('#waForm').onsubmit=async e=>{e.preventDefault();const b=$('#waSave');b.disabled=true;if(await saveWA())m('Saved ✓',true);b.disabled=false};
- $('#waTest').onclick=async()=>{const b=$('#waTest');b.disabled=true;b.textContent='Sending…';if(await saveWA()){const{data,error}=await sb.functions.invoke('wa-notify',{body:{type:'test'}});m(error?'Could not send. Check the number and key (activation can take 2 min).':'Test sent — check WhatsApp ✓',!error)}b.disabled=false;b.textContent='Send test'};
+  if(!/^\+\d{10,15}$/.test(phone)){m('#waMsg','Enter the number with country code, like +919876543210');return false}
+  if(!key){m('#waMsg','Enter the API key from CallMeBot');return false}
+  const err=await savePrefs({wa_phone:phone,wa_key:key,wa_complete:$('#waC').checked,wa_daily:$('#waD').checked});if(err){m('#waMsg',err.message);return false}renderWABanner();return true};
+ $('#waForm').onsubmit=async e=>{e.preventDefault();if(await saveWA())m('#waMsg','Saved ✓',true)};
+ $('#waTest').onclick=async()=>{if(await saveWA()){const{data,error}=await sb.functions.invoke('notify',{body:{type:'test'}});m('#waMsg',!error&&data&&data.whatsapp?'Test sent — check WhatsApp ✓':'Could not send. Check number and key (activation can take 2 min).',!error&&data&&data.whatsapp)}};
  renderTimer()}
+let pollT=null;function pollTg(){clearInterval(pollT);let n=0;pollT=setInterval(async()=>{n++;if(sheetId!=='settings'||n>60){clearInterval(pollT);return}await loadWA();if(tgOn()){clearInterval(pollT);openSettings(true);toast('✈️ Telegram connected!')}},3000)}
 $('#mWA').onclick=()=>{$('#menu').classList.add('hide');openSettings()};
 
 /* ---------- data ---------- */
