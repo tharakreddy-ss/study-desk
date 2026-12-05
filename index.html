@@ -4,154 +4,248 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study Desk">
 <title>Study Desk · Data Analyst + DSA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101418'/%3E%3Cpath d='M24 18l22 14-22 14z' fill='%23ff4d3d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#14171c;--mut:#646b78;--line:#e4e6ea;--acc:#ff4d3d;--acc2:#ffe8e5;--ok:#10a37f;--okbg:#e3f6f0;--bad:#d63c3c;--badbg:#fde6e6;--hero:#101418;--heroInk:#f3f4f6;--r:16px}
-@media (prefers-color-scheme:dark){:root{--bg:#0c0e11;--card:#161a1f;--ink:#eef0f3;--mut:#9aa1ad;--line:#262b33;--acc2:#3a1915;--okbg:#0f2e26;--badbg:#3a1618;--hero:#1b2027}}
+:root{--bg:#f3f4f6;--card:#fff;--ink:#14171c;--mut:#646b78;--line:#e3e5e9;--acc:#ff4d3d;--acc2:#ffe9e6;--ok:#0f9f7a;--okbg:#e2f6ef;--bad:#d63c3c;--badbg:#fde7e7;--hero:#101418;--heroInk:#f3f4f6;--r:18px;--nav:64px;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d10;--card:#15191e;--ink:#eef0f3;--mut:#9aa1ad;--line:#252a31;--acc2:#3a1915;--okbg:#0e2e25;--badbg:#3a1618;--hero:#171b21}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
-button,input,select{font:inherit}
-button{min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
-button:active{transform:scale(.98)}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:0 18px;border-radius:13px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;touch-action:manipulation;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button.ghost{background:transparent}
-button:disabled{opacity:.5}.opt:disabled{opacity:1;color:var(--ink)}
+button.okb{background:var(--ok);border-color:var(--ok);color:#fff}
+button.ghost{background:transparent;border-color:transparent}
+button:disabled{opacity:.45;pointer-events:none}
+button.block{width:100%}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-size:16px}
-.wrap{max-width:860px;margin:0 auto;padding:0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+input,select{width:100%;min-height:52px;border-radius:13px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .mut{color:var(--mut);font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hide{display:none!important}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--acc2);color:var(--acc);white-space:nowrap}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .4s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* auth */
-#auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--hero);color:var(--heroInk)}
-#auth .box{width:100%;max-width:400px}
-#auth h1{font-size:34px}
-#auth .card{color:var(--ink);margin-top:20px}
-#auth label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
-.msg{font-size:14px;margin-top:10px;min-height:20px}
-.err{color:var(--bad)}.okm{color:var(--ok)}
-.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--acc2);color:var(--acc)}
-
-/* app shell */
-header.top{background:var(--hero);color:var(--heroInk);padding:calc(14px + env(safe-area-inset-top)) 0 16px}
-header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
-header.top b{font-family:Sora,sans-serif;font-size:18px}
-header.top button{background:transparent;color:var(--heroInk);border-color:#ffffff33;min-height:38px;padding:0 12px;font-size:14px}
-main{padding:16px 0 calc(96px + env(safe-area-inset-bottom))}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav.tabs button{border:0;border-radius:0;background:transparent;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut)}
-nav.tabs button svg{width:22px;height:22px}
-nav.tabs button.on{color:var(--acc)}
-.view{display:none}.view.on{display:block;animation:fade .25s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
-
-/* today */
-.hero{background:var(--hero);color:var(--heroInk);border-radius:var(--r);padding:18px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
-.ring{width:118px;height:118px;position:relative}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ring .c b{font:700 30px Sora,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
-.ring .c span{font-size:12px;opacity:.7}
-.hero p{margin:0 0 10px;font-size:15px;opacity:.9}
-.hero .row button{min-height:42px;font-size:14px}
-.hero .ghost{color:var(--heroInk);border-color:#ffffff33}
-.player{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000;margin:14px 0 10px}
-.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.player .none{position:absolute;inset:0;display:grid;place-content:center;color:#fff;text-align:center;padding:20px}
-.seg{display:inline-flex;background:var(--line);border-radius:12px;padding:3px}
-.seg button{min-height:38px;border:0;background:transparent;font-size:14px;padding:0 14px}
-.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
-.sec{margin-top:16px}
-.sec h3{font-size:16px;margin-bottom:8px}
-ul.l{margin:0;padding-left:20px}ul.l li{margin:3px 0}
-.pr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.pr span{flex:1;font-size:15px}
-.pr .cnt{flex:none;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut)}
-.pr .cnt.full{color:var(--ok)}
-.pr button{min-height:40px;padding:0 14px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.stats .card{padding:14px}
-.stats b{display:block;font:700 22px Sora,sans-serif}
-.note{border-left:4px solid var(--acc);background:var(--card);border-radius:0 12px 12px 0;padding:12px 14px;margin-bottom:14px;font-size:15px}
-.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
-
-/* roadmap */
-.phase{margin:22px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.phase h2{font-size:20px;margin:0}
-.topic{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) 54px;gap:12px;align-items:center;text-align:left;padding:12px 14px;margin:6px 0;min-height:60px;font-weight:500}
-.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-content:center;font-size:14px;color:#fff}
-.topic.done .chk{background:var(--ok);border-color:var(--ok)}
-.topic small{display:block;color:var(--mut);font-weight:400;font-size:13px}
-.topic .m{font:600 14px Sora,sans-serif;text-align:right}
-.topic.cur{border-color:var(--acc)}
-
-/* quiz */
-.qq{padding:14px 0;border-top:1px solid var(--line)}
-.qq b{display:block;margin-bottom:6px}
-.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font-weight:500;margin:6px 0;padding:10px 12px;min-height:46px}
-.opt.sel{border-color:var(--acc);background:var(--acc2)}
-.opt.right{border-color:var(--ok);background:var(--okbg)}
-.opt.wrong{border-color:var(--bad);background:var(--badbg)}
-.exp{font-size:14px;color:var(--mut);margin-top:4px}
-.score{font:700 40px Sora,sans-serif}
-
-/* progress */
-.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:130px;margin-top:10px}
-.days div{background:var(--acc);border-radius:5px 5px 0 0;min-height:3px}
-.days div.lo{background:var(--line)}
-.dl{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mut);text-align:center;margin-top:4px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:520px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero .row{justify-content:center}.stats b{font-size:18px}.hide-sm{display:none}}
 </style>
 </head>
 <body>
 
+<!-- ============ AUTH ============ -->
+<style>
+#auth{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(24px + var(--st)) 16px calc(24px + var(--sb));background:var(--hero);color:var(--heroInk)}
+#auth .box{width:100%;max-width:420px;margin:0 auto}
+#auth h1{font-size:clamp(30px,8vw,40px)}
+#auth .lead{opacity:.8;margin:0 0 20px}
+#auth .card{color:var(--ink)}
+#auth label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.seg{display:flex;background:var(--line);border-radius:13px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;background:transparent;font-size:14px;padding:0 12px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
+.pw{position:relative}.pw input{padding-right:64px}.pw button{position:absolute;right:4px;top:4px;min-height:44px;padding:0 12px;border:0;background:transparent;font-size:13px;color:var(--mut)}
+.msg{font-size:14px;margin-top:12px;line-height:1.45}.msg:empty{display:none}
+.msg.err{color:var(--bad)}.msg.okm{color:var(--ok)}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;font-size:13px;opacity:.85;text-align:center}
+.feat b{display:block;font:700 20px Sora,sans-serif;color:#fff}
+.sent{text-align:center;padding:10px 0}.sent .ic{font-size:40px}
+</style>
 <section id="auth" class="hide">
  <div class="box">
   <span class="pill" style="background:#ffffff1a;color:#fff">Data Analyst + DSA · 2 hrs/day</span>
   <h1 style="margin-top:14px">Your study desk</h1>
-  <p style="opacity:.8;margin:0">Telugu classes, daily practice, quizzes and a teacher that tracks every minute.</p>
-  <form class="card" id="authForm">
-   <div class="seg" style="width:100%;display:flex"><button type="button" class="on" data-m="in" style="flex:1">Login</button><button type="button" data-m="up" style="flex:1">Sign up</button></div>
-   <label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
-   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="6" required>
-   <button class="pri" id="authBtn" style="width:100%;margin-top:16px">Login</button>
-   <button type="button" class="ghost" id="forgot" style="width:100%;margin-top:6px;border:0;color:var(--mut);font-weight:500">Forgot password?</button>
-   <div class="msg" id="authMsg" role="status"></div>
+  <p class="lead">Telugu classes, daily practice and quizzes — with a teacher that tracks every minute.</p>
+  <form class="card" id="authForm" novalidate>
+   <div class="seg" id="authSeg"><button type="button" class="on" data-m="in">Login</button><button type="button" data-m="up">Sign up</button></div>
+   <div id="authFields">
+    <label for="em">Email</label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@gmail.com">
+    <label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" id="pwToggle" aria-label="Show password">Show</button></div>
+    <button class="pri block" id="authBtn" style="margin-top:18px">Login</button>
+    <button type="button" class="ghost block" id="forgot" style="margin-top:4px;color:var(--mut);font-weight:500">Forgot password?</button>
+   </div>
+   <div id="authSent" class="sent hide"><div class="ic">📩</div><h3>Check your email</h3><p class="mut" id="sentTxt"></p><button type="button" class="block" id="resend">Resend email</button><button type="button" class="ghost block" id="backLogin" style="margin-top:4px">Back to login</button></div>
+   <div class="msg" id="authMsg" role="status" aria-live="polite"></div>
   </form>
+  <div class="feat"><div><b>47</b>topics</div><div><b>141</b>quiz Qs</div><div><b>~80</b>days</div></div>
  </div>
 </section>
 
+<!-- ============ APP ============ -->
+<style>
+header.top{position:sticky;top:0;z-index:6;background:var(--hero);color:var(--heroInk);padding:calc(10px + var(--st)) 0 10px}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{font-family:Sora,sans-serif;font-size:17px;display:block;line-height:1.1}
+.brand small{font-size:12px;opacity:.65;display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#3fd1a6;display:inline-block}.dot.busy{background:#ffc53d}.dot.off{background:#ff6b6b}
+.av{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;background:#ffffff1a;border:0;color:#fff;font-weight:700}
+.menu{position:fixed;right:16px;top:calc(58px + var(--st));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px #0003;min-width:230px;z-index:9}
+.menu p{margin:6px 10px 8px;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.menu button{width:100%;text-align:left;border:0;background:transparent;font-weight:500}
+main{padding:14px 0 calc(var(--nav) + var(--sb) + 28px)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--sb)}
+nav.tabs button{border:0;border-radius:0;background:transparent;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mut);padding:0}
+nav.tabs button svg{width:46px;height:28px;padding:3px 12px;border-radius:10px}
+nav.tabs button.on{color:var(--acc)}
+nav.tabs button.on svg{background:var(--acc2)}
+.view{display:none}.view.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + var(--sb) + 14px);transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;z-index:30;transition:.25s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.minitimer{background:var(--acc);color:#fff;border:0;border-radius:99px;min-height:36px;padding:0 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.hdr-r{display:flex;align-items:center;gap:8px}
+</style>
 <section id="app" class="hide">
- <header class="top"><div class="wrap"><div><b>Study Desk</b><div style="font-size:13px;opacity:.7" id="who"></div></div><div class="row"><span id="sync" style="font-size:12px;opacity:.7"></span><button id="logout">Logout</button></div></div></header>
+ <header class="top"><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffffff14"/><path d="M24 18l22 14-22 14z" fill="#ff4d3d"/></svg><div><b>Study Desk</b><small><span class="dot" id="dot"></span><span id="sync">synced</span></small></div></div>
+  <div class="hdr-r"><button class="minitimer hide" id="mini" aria-label="Timer running, go to Today"></button><button class="av" id="avBtn" aria-label="Account menu" aria-expanded="false">U</button></div>
+ </div></header>
+ <div class="menu hide" id="menu"><p id="who"></p><button id="mReset">Restart plan from today</button><button id="logout" style="color:var(--bad)">Logout</button></div>
+
  <main class="wrap">
+<style>
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-size:15px}
+.note .ic{font-size:20px;line-height:1.3}
+.hero{background:var(--hero);color:var(--heroInk);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 16px;align-items:center}
+.hero .ctl{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.7fr);gap:8px}
+.hero .ctl button{min-height:46px;padding:0 8px;font-size:15px}
+.ring{width:100px;height:100px;position:relative;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{transition:stroke-dashoffset .5s}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .c b{font:700 28px Sora,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+.ring .c span{font-size:11px;opacity:.7}
+.hero .clock{font:600 24px Sora,sans-serif;font-variant-numeric:tabular-nums;margin:0}
+.hero p{margin:2px 0 0;font-size:13.5px;opacity:.8;line-height:1.4}
+.hero .ghost{color:var(--heroInk);border:1px solid #ffffff2e}
+.lcard{margin-top:14px}
+.lcard h2{font-size:22px;margin:8px 0 4px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.steps div{text-align:center;font-size:12px;font-weight:600;color:var(--mut);padding:8px 2px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.steps div i{display:block;font-style:normal;font-size:15px;margin-bottom:1px}
+.steps div.ok{color:var(--ok);background:var(--okbg);border-color:transparent}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.stats .card{padding:14px}
+.stats span{font-size:13px;color:var(--mut)}
+.stats b{display:block;font:700 22px Sora,sans-serif;margin:2px 0 6px;white-space:nowrap}
+@media(min-width:600px){.stats.s4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+</style>
   <div class="view on" id="v-today">
-   <div class="note" id="teach"></div>
+   <div class="note"><span class="ic">🧑‍🏫</span><span id="teach"></span></div>
    <div class="hero">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff22" stroke-width="11"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#ff4d3d" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="c"><b id="tmin">0</b><span>of 120 min</span></div></div>
-    <div><p id="clock">Start the timer when you begin studying.</p><div class="row"><button class="pri" id="tbtn">Start timer</button><button class="ghost" id="add15">+15 min</button><button class="ghost" id="sub15">−15</button></div></div>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff1f" stroke-width="11"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#ff4d3d" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="c"><b id="tmin">0</b><span>of 120 min</span></div></div>
+    <div><p class="clock" id="clock">00:00:00</p><p id="clockTxt">Start the timer when you begin.</p></div>
+    <div class="ctl"><button class="pri" id="tbtn">▶ Start</button><button class="ghost" id="add15" aria-label="Add 15 minutes">+15 min</button><button class="ghost" id="sub15" aria-label="Remove 15 minutes">−15</button></div>
    </div>
    <div id="lesson"></div>
+   <div class="card" style="margin-top:14px" id="rev"></div>
    <div class="stats" id="stats"></div>
-   <div class="card sec" id="rev"></div>
   </div>
-  <div class="view" id="v-road"><p class="mut">Go top to bottom. Tap a topic to open its class, notes, practice and quiz.</p><div id="road"></div></div>
-  <div class="view" id="v-quiz"><div class="card" id="qpick"></div><div class="card sec hide" id="qbox"></div></div>
-  <div class="view" id="v-prog"><div class="stats" id="pstats" style="margin-top:0"></div><div class="card sec"><h3>Last 14 days</h3><div class="days" id="days"></div><div class="dl" id="dl"></div><p class="mut" style="margin-bottom:0">Grey = under 60 min. Goal is 120 every day.</p></div><div class="card sec"><h3>Mastery by topic</h3><p class="mut">40% practice reps (each task twice) + 60% best quiz score.</p><table><thead><tr><th>Topic</th><th class="n hide-sm">Practice</th><th class="n hide-sm">Quiz</th><th class="n">Mastery</th></tr></thead><tbody id="mtab"></tbody></table></div></div>
+
+<style>
+.phase{margin:0 0 10px;padding:0;overflow:hidden}
+.phase>button{width:100%;border:0;border-radius:0;background:transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;text-align:left;padding:14px 16px;min-height:64px}
+.phase>button h3{font-size:17px;margin:0}
+.phase>button .bar{grid-column:1/-1}
+.phase .arrow{transition:transform .2s;color:var(--mut);display:inline-block}
+.phase.open .arrow{transform:rotate(90deg)}
+.phase .list{border-top:1px solid var(--line);padding:4px 6px 6px}
+.topic{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:10px 8px;border:0;border-radius:12px;background:transparent;min-height:58px;font-weight:500}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-content:center;font-size:14px;color:#fff;font-weight:700}
+.topic.done .chk{background:var(--ok);border-color:var(--ok)}
+.topic.cur{background:var(--acc2)}.topic.cur .chk{border-color:var(--acc)}
+.topic small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.topic .m{font:600 14px Sora,sans-serif;color:var(--mut)}
+</style>
+  <div class="view" id="v-road"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:22px">Roadmap</h2><span class="mut" id="roadSum"></span></div><div id="road"></div></div>
+
+<style>
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.qtext{font:600 19px/1.35 Sora,sans-serif;margin:14px 0 4px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font-weight:500;margin:8px 0;padding:12px 14px;min-height:54px;border-radius:14px;line-height:1.35}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--bg);display:grid;place-content:center;font-size:13px;font-weight:700;color:var(--mut)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}
+.opt:disabled{opacity:1;pointer-events:none}
+.exp{font-size:15px;padding:12px 14px;border-radius:14px;background:var(--bg);margin-top:6px}
+.big{font:700 52px Sora,sans-serif;line-height:1}
+.qpick button.tile{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 16px;min-height:70px;margin-bottom:10px}
+.qpick button.tile small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.rv{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+</style>
+  <div class="view" id="v-quiz"><div id="qpick" class="qpick"></div><div id="qbox" class="card hide"></div></div>
+
+<style>
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:140px;margin-top:18px;position:relative}
+.days div{position:relative;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:3px}
+.days div.lo{background:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.days div.zero{background:var(--line)}
+.days div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);margin-bottom:2px;white-space:nowrap}
+.days .goal{position:absolute;background:none;border-radius:0;min-height:0;height:0;left:0;right:0;border-top:1.5px dashed var(--mut);opacity:.5;pointer-events:none}
+.dl{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mut);text-align:center;margin-top:6px}
+.pm{border-top:1px solid var(--line)}
+.pm>button{width:100%;border:0;background:transparent;border-radius:0;text-align:left;padding:12px 0;display:block;min-height:auto}
+.pm .row{justify-content:space-between;margin-bottom:6px}
+.tm{display:grid;grid-template-columns:minmax(0,1fr) 70px 42px;gap:10px;align-items:center;font-size:14px;padding:6px 0}
+.tm .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+</style>
+  <div class="view" id="v-prog">
+   <h2 style="font-size:22px">Your progress</h2>
+   <div class="stats s4" id="pstats" style="margin-top:0"></div>
+   <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:16px">Last 14 days</h3><span class="mut">dashed = 2 hr goal</span></div><div class="days" id="days"></div><div class="dl" id="dl"></div></div>
+   <div class="card" style="margin-top:12px"><h3 style="font-size:16px">Mastery by phase</h3><p class="mut" style="margin-top:0">40% practice reps + 60% best quiz. Tap a phase for its topics.</p><div id="pm"></div></div>
+  </div>
  </main>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;animation:up .25s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+#sheet .sh{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(6px + var(--st)) 0 6px;border-bottom:1px solid var(--line)}
+#sheet .sh .wrap{display:flex;align-items:center;gap:4px}
+#sheet .sh b{font-family:Sora,sans-serif;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sheetBody{padding-bottom:calc(30px + var(--sb))}
+.player{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000;margin:12px 0 10px}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player .none{position:absolute;inset:0;display:grid;place-content:center;color:#fff;text-align:center;padding:20px}
+.lt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.lt .seg button{min-height:36px;flex:none}
+.sec{margin-top:12px}
+.sec h3{font-size:16px;margin-bottom:8px}
+ul.l{margin:0;padding-left:20px}ul.l li{margin:4px 0}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pr.first{border-top:0;padding-top:0}
+.pr span{font-size:15px}
+.pr .cnt{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut);white-space:nowrap}
+.pr .cnt.full{color:var(--ok)}
+.pr button{min-height:42px;min-width:52px;padding:0 12px}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
+.links a{color:var(--mut)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+</style>
+ <div id="sheet" class="hide" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sh"><div class="wrap"><button class="ghost" id="sheetBack" aria-label="Back" style="padding:0 10px;font-size:22px">←</button><b id="sheetTitle"></b></div></div>
+  <div class="wrap" id="sheetBody"></div>
+ </div>
+
  <nav class="tabs" id="tabs">
-  <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
-  <button data-v="road"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Roadmap</button>
-  <button data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="18" r=".5"/><circle cx="12" cy="12" r="9"/></svg>Quiz</button>
-  <button data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Progress</button>
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Today</button>
+  <button data-v="road"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Roadmap</button>
+  <button data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5v.4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="8.5"/></svg>Quiz</button>
+  <button data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 19v-7M12 19V6M18 19v-4"/></svg>Progress</button>
  </nav>
 </section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="data.js"></script>
