@@ -12,7 +12,7 @@ const byId=Object.fromEntries(T.map(t=>[t.id,t]));
 const PHS=Object.keys(PH);
 const fresh=()=>({start:today(),done:{},mins:{},quiz:{},prac:{},qlog:[],touched:{},watched:{},lang:'te'});
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let S=fresh(),user=null,saveT=null,Q=null,sheetId=null,openPhase=null,openPm=null;
+let WA=null,S=fresh(),user=null,saveT=null,Q=null,sheetId=null,openPhase=null,openPm=null;
 
 /* ---------- helpers ---------- */
 let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -48,13 +48,38 @@ sb.auth.onAuthStateChange((ev,session)=>{
  if(recovery)return;
  setTimeout(()=>{if(session?.user){enter(session.user)}else if(ev==='SIGNED_OUT'||!user){user=null;showAuth()}},0)});
 function showAuth(){$('#auth').classList.remove('hide');$('#app').classList.add('hide');closeSheet(true)}
-async function enter(u){if(user&&user.id===u.id)return;user=u;await loadState();$('#auth').classList.add('hide');$('#app').classList.remove('hide');$('#who').textContent=u.email;$('#avBtn').textContent=(u.email||'U')[0].toUpperCase();restoreTimer();renderAll();if(location.hash.startsWith('#lesson-'))openSheet(location.hash.slice(8),true)}
+async function enter(u){if(user&&user.id===u.id)return;user=u;await loadState();loadWA();$('#auth').classList.add('hide');$('#app').classList.remove('hide');$('#who').textContent=u.email;$('#avBtn').textContent=(u.email||'U')[0].toUpperCase();restoreTimer();renderAll();if(location.hash.startsWith('#lesson-'))openSheet(location.hash.slice(8),true)}
 
 /* ---------- menu ---------- */
 $('#avBtn').onclick=e=>{e.stopPropagation();const m=$('#menu'),h=m.classList.toggle('hide');$('#avBtn').setAttribute('aria-expanded',String(!h))};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&!e.target.closest('#avBtn'))$('#menu').classList.add('hide')});
 $('#logout').onclick=async()=>{$('#menu').classList.add('hide');stopTimer(true);await flush();await sb.auth.signOut();user=null;showAuth();setMode('in')};
 $('#mReset').onclick=()=>{S.start=today();save();renderAll();$('#menu').classList.add('hide');toast('Plan restarted from today')};
+
+/* ---------- WhatsApp ---------- */
+async function loadWA(){try{const{data}=await sb.from('settings').select('*').eq('user_id',user.id).maybeSingle();WA=data||null}catch(e){WA=null}renderWABanner()}
+function renderWABanner(){const b=$('#waBanner');if(b)b.classList.toggle('hide',!!(WA&&WA.wa_phone&&WA.wa_key))}
+async function waComplete(t,n){if(!WA||!WA.wa_phone||!WA.wa_key||!WA.wa_complete)return;try{const{error}=await sb.functions.invoke('wa-notify',{body:{type:'complete',topic_id:t.id,title:t.t,next:n?n.t:''}});setTimeout(()=>toast(error?'WhatsApp message failed — check settings':'📲 Notes sent to WhatsApp'),2400)}catch(e){}}
+function openSettings(fromHash){sheetId='settings';$('#sheetTitle').textContent='WhatsApp alerts';const w=WA||{};
+ $('#sheetBody').innerHTML=`<div class="card sec"><h3>What you'll get</h3><ul class="l"><li>When you complete a topic: its notes PDF link + next topic</li><li>Every night at 8:30 PM: time studied, topics, quiz scores, tomorrow's topic</li></ul></div>
+ <div class="card sec"><h3>One-time setup (2 min)</h3><ol class="l" style="padding-left:20px"><li>Open <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener" style="color:var(--acc)">CallMeBot WhatsApp setup ↗</a> and save the bot number shown there.</li><li>On WhatsApp, send it: <b>I allow callmebot to send me messages</b></li><li>It replies with your <b>APIKEY</b>. Enter it below.</li></ol></div>
+ <form class="card sec" id="waForm"><label class="mut" for="waPhone" style="display:block;margin-bottom:6px">WhatsApp number (with country code)</label><input id="waPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+919876543210" value="${(w.wa_phone||'').replace(/[^+0-9]/g,'')}">
+ <label class="mut" for="waKey" style="display:block;margin:12px 0 6px">CallMeBot API key</label><input id="waKey" type="password" autocomplete="off" inputmode="numeric" placeholder="e.g. 1234567" value="${(w.wa_key||'').replace(/[^0-9A-Za-z]/g,'')}">
+ <label class="row" style="margin-top:14px;gap:10px"><input type="checkbox" id="waC" style="width:22px;min-height:22px" ${w.wa_complete===false?'':'checked'}> Send notes when I complete a topic</label>
+ <label class="row" style="margin-top:8px;gap:10px"><input type="checkbox" id="waD" style="width:22px;min-height:22px" ${w.wa_daily===false?'':'checked'}> Nightly report at 8:30 PM</label>
+ <div class="actions"><button class="pri" type="submit" id="waSave">Save</button><button type="button" id="waTest">Send test</button></div><div class="msg" id="waMsg" role="status"></div></form>
+ <p class="mut" style="text-align:center">Your key is stored in your own account only. CallMeBot's free service is for personal use.</p>`;
+ $('#sheet').classList.remove('hide');$('#sheet').scrollTop=0;document.body.style.overflow='hidden';if(!fromHash)history.pushState(null,'','#settings');
+ const m=(t,ok)=>{const e=$('#waMsg');e.textContent=t;e.className='msg '+(ok?'okm':'err')};
+ const saveWA=async()=>{const phone=$('#waPhone').value.replace(/[^+0-9]/g,''),key=$('#waKey').value.trim();
+  if(!/^\+\d{10,15}$/.test(phone)){m('Enter the number with country code, like +919876543210');return false}
+  if(!key){m('Enter the API key from CallMeBot');return false}
+  const row={user_id:user.id,wa_phone:phone,wa_key:key,wa_complete:$('#waC').checked,wa_daily:$('#waD').checked,updated_at:new Date().toISOString()};
+  const{error}=await sb.from('settings').upsert(row);if(error){m(error.message);return false}WA=row;renderWABanner();return true};
+ $('#waForm').onsubmit=async e=>{e.preventDefault();const b=$('#waSave');b.disabled=true;if(await saveWA())m('Saved ✓',true);b.disabled=false};
+ $('#waTest').onclick=async()=>{const b=$('#waTest');b.disabled=true;b.textContent='Sending…';if(await saveWA()){const{data,error}=await sb.functions.invoke('wa-notify',{body:{type:'test'}});m(error?'Could not send. Check the number and key (activation can take 2 min).':'Test sent — check WhatsApp ✓',!error)}b.disabled=false;b.textContent='Send test'};
+ renderTimer()}
+$('#mWA').onclick=()=>{$('#menu').classList.add('hide');openSettings()};
 
 /* ---------- data ---------- */
 async function loadState(){S=fresh();const ls=LS.get('sd_'+user.id);if(ls)Object.assign(S,ls);
@@ -112,7 +137,7 @@ function lesson(t,inSheet){const v=VID[t.id]||{},lang=S.lang==='en'||!v.te?'en':
  <div class="lt"><div class="seg"><button data-lang="te" class="${lang==='te'?'on':''}" ${v.te?'':'disabled'}>Telugu</button><button data-lang="en" class="${lang==='en'?'on':''}">English</button></div><span class="mut">${src&&src[1]?'Starts at this topic':src&&src.list?'Playlist':''}</span></div>
  <div class="player">${src?`<iframe src="${embed(src)}" title="${t.t} class video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`:'<div class="none">No Telugu class for this topic yet — tap English.</div>'}</div>
  <button data-wt="${t.id}" class="block ${S.watched[t.id]?'':'pri'}">${S.watched[t.id]?'✓ Class watched':'I watched the class'}</button>
- <div class="links"><a href="${ytSearch(q+(lang==='te'?' in Telugu':' tutorial'))}" target="_blank" rel="noopener">More ${lang==='te'?'Telugu':'English'} videos ↗</a>${v.te2?`<a href="https://www.youtube.com/playlist?list=${v.te2.list}" target="_blank" rel="noopener">Telugu DSA series ↗</a>`:''}</div>
+ <div class="links"><a href="notes/${t.id}.pdf" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">📄 Notes PDF</a><a href="${ytSearch(q+(lang==='te'?' in Telugu':' tutorial'))}" target="_blank" rel="noopener">More ${lang==='te'?'Telugu':'English'} videos ↗</a>${v.te2?`<a href="https://www.youtube.com/playlist?list=${v.te2.list}" target="_blank" rel="noopener">Telugu DSA series ↗</a>`:''}</div>
  <div class="card sec"><h3>What to learn</h3><ul class="l">${t.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>
  <div class="card sec"><h3>Practice · do each ${PRAC_REPS}×</h3>${t.p.map((x,i)=>`<div class="pr ${i?'':'first'}"><span>${x}</span><span class="cnt ${(p[i]||0)>=PRAC_REPS?'full':''}">${p[i]||0}/${PRAC_REPS}</span><button data-pr="${t.id}:${i}" aria-label="Add one practice rep">+1</button></div>`).join('')}
  ${lc.length?`<p class="mut" style="margin:12px 0 4px">Stuck 30+ min? Watch the solution:</p><div class="links" style="margin-top:0">${lc.map(x=>`<a href="${ytSearch('NeetCode '+x)}" target="_blank" rel="noopener">${x} ↗</a>`).join('')}</div>`:''}</div>
@@ -123,9 +148,9 @@ function refreshLesson(id){document.querySelectorAll(`[data-lesson="${id}"]`).fo
 
 /* ---------- topic sheet ---------- */
 function openSheet(id,fromHash){const t=byId[id];if(!t)return;sheetId=id;$('#sheetTitle').textContent=t.t;$('#sheetBody').innerHTML=`<div class="row" style="justify-content:space-between;margin-top:12px"><span class="pill">${PH[t.ph]}</span><span class="mut">~${t.d} day${t.d>1?'s':''}</span></div>`+lesson(t,true);$('#sheet').classList.remove('hide');$('#sheet').scrollTop=0;document.body.style.overflow='hidden';if(!fromHash)history.pushState(null,'','#lesson-'+id);renderTimer()}
-function closeSheet(noHist){if(!sheetId)return;sheetId=null;$('#sheet').classList.add('hide');$('#sheetBody').innerHTML='';document.body.style.overflow='';if(!noHist&&location.hash.startsWith('#lesson-'))history.back();renderTimer()}
+function closeSheet(noHist){if(!sheetId)return;sheetId=null;$('#sheet').classList.add('hide');$('#sheetBody').innerHTML='';document.body.style.overflow='';if(!noHist&&(location.hash.startsWith('#lesson-')||location.hash==='#settings'))history.back();renderTimer()}
 $('#sheetBack').onclick=()=>closeSheet();
-window.addEventListener('popstate',()=>{if(location.hash.startsWith('#lesson-'))openSheet(location.hash.slice(8),true);else if(sheetId)closeSheet(true)});
+window.addEventListener('popstate',()=>{if(location.hash==='#settings')openSettings(true);else if(location.hash.startsWith('#lesson-'))openSheet(location.hash.slice(8),true);else if(sheetId)closeSheet(true)});
 
 /* ---------- Today ---------- */
 function teacher(){const m=S.mins[today()]||0,n=nextTopic(),ni=T.indexOf(n),ei=T.indexOf(expected()),st=streak();
@@ -197,11 +222,12 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){closeSheet();go(
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!user)return;const d=today(),ds=b.dataset;
  if(ds.pr){const[id,i]=ds.pr.split(':');const a=S.prac[id]=S.prac[id]||[];a[i]=(a[i]||0)+1;S.touched[id]=d;save();document.querySelectorAll(`[data-pr="${ds.pr}"]`).forEach(x=>{const c=x.previousElementSibling;c.textContent=a[i]+'/'+PRAC_REPS;c.classList.toggle('full',a[i]>=PRAC_REPS)});refreshLesson(id);toast(a[i]===PRAC_REPS?'Task mastered ✓':'Rep '+a[i]+' logged')}
  else if(ds.wt){const id=ds.wt;if(S.watched[id])delete S.watched[id];else{S.watched[id]=d;S.touched[id]=d;toast('Class done ✓ Now practice')}save();refreshLesson(id)}
- else if(ds.dn){const id=ds.dn;if(S.done[id]){delete S.done[id];save();toast('Marked not complete')}else{S.done[id]=d;save();const n=nextTopic();toast(n?'🎉 Completed! Next: '+n.t:'🎉 Roadmap complete!')}
+ else if(ds.dn){const id=ds.dn;if(S.done[id]){delete S.done[id];save();toast('Marked not complete')}else{S.done[id]=d;save();const n=nextTopic();toast(n?'🎉 Completed! Next: '+n.t:'🎉 Roadmap complete!');waComplete(byId[id],n)}
   if(sheetId)closeSheet();if(Q&&Q.done){Q=null;go('today')}else renderAll()}
  else if(ds.lang){S.lang=ds.lang;save();if(sheetId)openSheet(sheetId,true);else renderToday()}
  else if(ds.qz)startQuiz([byId[ds.qz]],byId[ds.qz].t);
  else if(ds.op)openSheet(ds.op);
+ else if(ds.wa!==undefined)openSettings();
  else if(ds.ph){openPhase=openPhase===ds.ph?'':ds.ph;renderRoad()}
  else if(ds.pm){openPm=openPm===ds.pm?null:ds.pm;renderProg()}
  else if(ds.q!==undefined&&Q&&!Q.done&&Q.ans[Q.k]===undefined){Q.ans[Q.k]=+ds.q;renderQuiz()}});
